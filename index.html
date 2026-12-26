@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <title>Коч Братан Защита</title>
+  <style>
+{ margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a; color: #fff;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    }
+    .start-screen {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100vh; text-align: center; padding: 20px;
+}
+    .start-screen h1 {
+      font-size: clamp(1.8rem, 6vw, 2.8rem); margin-bottom: 12px;
+      color: #ff2d55; text-shadow: 0 0 25px #ff2d55;
+    }
+    .start-screen h2 { font-size: clamp(1.1rem, 4vw, 1.4rem); margin-bottom: 8px; }
+    .start-screen p { color: #888; margin-bottom: 30px; font-size: 1rem; }
+    .cat {
+      font-size: clamp(100px, 25vw, 150px); animation: bounce 1.4s infinite;
+      cursor: pointer; line-height: 1;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-18px); }
+    }
+    .hidden { display: none !important; }
+    .chaos {
+      position: fixed; inset: 0; background: #000; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 15px;
+    }
+    .chaos h1 {
+      color: #ff0000; font-size: clamp(1.6rem, 5vw, 2.4rem);
+      animation: blink 0.28s infinite; margin-bottom: 18px;
+    }
+    @keyframes blink {
+      0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.12; }
+    }
+    .big-insult {
+      font-size: clamp(1.4rem, 5vw, 2.1rem); color: #ff2d55; font-weight: bold;
+      text-shadow: 0 0 18px #ff2d55; margin: 10px 0;
+    }
+    .phrase {
+      color: #ff0; font-size: clamp(1rem, 3.5vw, 1.3rem); margin-top: 22px; max-width: 95%;
+}
+    #webcam {
+      position: fixed; bottom: 15px; right: 15px; width: 160px; height: 120px;
+      border: 3px solid #ff2d55; border-radius: 8px; object-fit: cover;
+      z-index: 10000; transform: scaleX(-1); box-shadow: 0 0 20px #ff2d55;
+    }
+  </style>
+</head>
+<body>
+  <div class="start-screen" id="start">
+    <h1>КОЧ БРАТАН ЗАЩИТА</h1>
+    <h2>Нажми на кота / пробел</h2>
+    <p>Телефон • Комп • Ноут</p>
+    <div class="cat" id="cat">:cat:</div>
+  </div>
+
+  <div class="chaos hidden" id="chaos">
+    <h1>:warning: ВИРУС ОБНАРУЖЕН :warning:</h1>
+    <div class="big-insult" id="insult1">ДОЛБОЁБ</div>
+    <div class="big-insult" id="insult2">УЁБИЩЕ</div>
+    <div class="big-insult" id="insult3">ЧУШПАН</div>
+    <div class="phrase" id="phrase">Ты серьёзно шутил над КОЧ БРАТАНОМ?</div>
+  </div>
+
+  <video id="webcam" autoplay playsinline muted class="hidden"></video>
+
+  <script>
+const INSULTS = ["аборт","аморал","ампутант","анус","арестант","аутсайдер","аферист","баран","бездарный","безмозглый","бестолковый","блевота","блядина","блядский","бомж","быдло","бычара","варвар","вонючка","вор","вшивый","выблядок","выблядь","выродок","гавно","гад","гадюка","гнида","гнилой","гнойник","говноед","гомик","гондон","грязнуля","даун","дебил","дебилоид","дегенерат","дерьмо","дешёвка","дно","долбаёб","дристун","дрянь","душегуб","ебальник","еблан","ебучий","ебаный","ёбаный","жаба","животное","жиробас","жмот","жопа","жополиз","жулик","залупа","зануда","засранец","зверь","злодей","зомби","зэк","идиот","извращенец","имбецил","инвалид","кабан","какашка","калека","карлик","кастрат","клоун","клоп","клоака","кобель","козёл","конченный","кровосос","крыса","куколд","кусок","легавый","личинка","лоботряс","лодырь","лох","люмпен","лярва","мажор","марионетка","мент","мозгоебач","мразь","мудак","мудило","мусор","мясо","нацист","невменяемый","недоебыш","недоносок","нелюдь","ничтожество","нытик","обезьяна","овца","олигофрен","оскотина","отморозок","отребье","опухоль","очко","падаль","паскуда","пенис","петух","пидор","пизда","пиздак","пиздопроёбина","пиздорылый","плевок","поблядуха","поганец","подонок","полудурок","поросёнок","потаскуха","проститутка","прошмандовка","профура","пьянь","раб","рак","расходник","рожа","рыло","садист","свинья","сифилис","скот","слизень","содомит"
+,"срака","срач","смрад","сука","таракан","тварь","терпила","тормоз","труп","тупица","тупоголовый","тупоеблый","тупой","тупомордый","тупорылый","ублюдок","уебище","укурок","упырь","урод","утырок","ушлёпок","фекалий","хам","харя","холуй","хрюша","хуесос","хуй","хуйло","хуеплёт","цыплёнок","червяк","член","чесоточный","чмо","чучело","чушка","шалава","шваль","шизофреник","шкура","шлюха","шмара","щенок","щель","щипач","щелепиздая","эгоист","эмбрион","эрекция","эякулят","эрзац","юродивый","ящер","ядерный","язва","яйцеголовый"];
+
+    const PHRASES = [
+      "Ты серьёзно шутишь над КОЧ БРАТАНОМ, долбоёб?",
+      "За такое на районе скорлупу снимают, чушпан",
+      "Иди нахуй со своими шутками, лох педальный",
+      "Коч братан тебя в рамсы возьмёт, понял?",
+      "Какой же ты зашквар, блядь",
+      "Мозг на районе забыл, аутист?",
+      "По понятиям так не базарают, мразь",
+      "Сейчас тебе пизды дадут за коч братана",
+      "Ты совсем ебанулся, инвалид?",
+      "Хватит катать вату, тупорылый",
+      "Отойди от устройства, выблядок",
+      "Твой базар — полный пиздец",
+      "Коч братан уже в курсе, уёбище",
+      "Сейчас тебе предъяву кинут по-мужски",
+      "Зашквар лютый, долбоёб",
+      "Ты на районе больше не ходишь, понял?",
+      "Скорлупа треснула, аутист"
+    ];
+
+    const BURGER_URL = "https://www.youtube.com/watch?v=A5TDbSOLG1I&autoplay=1";
+let audioCtx = null;
+    let isStarted = false;
+    let windows = [];
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+    function initAudio() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch(e) {}
+    }
+
+    function playBeep(freq = 800, duration = 0.12, type = 'square', volume = 0.35) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function playAlarm() {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = 'sawtooth'; gain.gain.value = 0.28;
+        const t = audioCtx.currentTime;
+        osc.frequency.setValueAtTime(550, t);
+        osc.frequency.linearRampToValueAtTime(1300, t + 0.35);
+        osc.frequency.linearRampToValueAtTime(550, t + 0.7);
+        osc.start(t); osc.stop(t + 0.7);
+      } catch(e) {}
+    }
+
+    function startSounds() {
+      initAudio();
+      setInterval(() => playBeep(850 + Math.random() * 500, 0.11, 'square', 0.4), 650);
+      setInterval(() => playAlarm(), 4200);
+      setInterval(() => {
+        playBeep(1700, 0.07, 'sawtooth', 0.45);
+        setTimeout(() => playBeep(1300, 0.07, 'sawtooth', 0.45), 90);
+      }, 2800);
+    }
+function startSpeaking() {
+      if (!window.speechSynthesis) return;
+      setInterval(() => {
+        const phrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+        const insult = INSULTS[Math.floor(Math.random() * INSULTS.length)];
+        const utter = new SpeechSynthesisUtterance(phrase + ". " + insult);
+        utter.lang = 'ru-RU'; utter.rate = 1.15; utter.pitch = 0.75; utter.volume = 1;
+        window.speechSynthesis.speak(utter);
+      }, 4800);
+    }
+
+    function startVibrate() {
+      if (!navigator.vibrate) return;
+      setInterval(() => navigator.vibrate([180, 80, 180, 80, 350, 100, 200]), 2600);
+    }
+
+    function requestWebcam() {
+      if (!navigator.mediaDevices?.getUserMedia) return;
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true })
+        .then(stream => {
+          const video = document.getElementById('webcam');
+          video.srcObject = stream;
+          video.classList.remove('hidden');
+          const track = stream.getVideoTracks()[0];
+          if (track?.getCapabilities?.().torch) {
+            track.applyConstraints({ advanced: [{ torch: true }] }).catch(() => {});
+          }
+        }).catch(() => {});
+    }
+
+    function openBurgerTabs() {
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+          window.open(BURGER_URL, '_blank');
+        }, i * 300);
+      }
+    }
+function startPrank() {
+      if (isStarted) return;
+      isStarted = true;
+
+      initAudio();
+      playBeep(600, 0.1);
+
+      document.getElementById('start').classList.add('hidden');
+      document.getElementById('chaos').classList.remove('hidden');
+
+      updateChaosText();
+      setInterval(updateChaosText, 2100);
+
+      startSounds();
+      startSpeaking();
+      startVibrate();
+      requestWebcam();
+      openBurgerTabs();
+      changeTitle();
+      spamClipboard();
+      blockClose();
+
+      if (!isMobile) {
+        for (let i = 0; i < 4; i++) setTimeout(openWindow, i * 350);
+        setInterval(() => { if (windows.length < 10) openWindow(); }, 2000);
+      }
+
+      setTimeout(() => {
+        setInterval(() => {
+          const insult = INSULTS[Math.floor(Math.random() * INSULTS.length)];
+          const phrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+          try { alert(🚨 ${phrase}\n\nТы — ${insult.toUpperCase()} 🚨); } catch(e) {}
+        }, 3700);
+      }, 1200);
+    }
+
+    document.getElementById('cat').addEventListener('click', startPrank);
+document.getElementById('cat').addEventListener('touchstart', e => {
+      e.preventDefault();
+      startPrank();
+    }, {passive: false});
+
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !isStarted) {
+        e.preventDefault();
+        startPrank();
+      }
+    });
+
+    let pressTimer;
+    document.addEventListener('touchstart', () => {
+      if (!isStarted) pressTimer = setTimeout(startPrank, 700);
+    });
+    document.addEventListener('touchend', () => clearTimeout(pressTimer));
+    document.addEventListener('touchmove', () => clearTimeout(pressTimer));
+
+    function changeTitle() {
+      const titles = ["ПИЗДЕЦ","КОЧ БРАТАН","ЗАШКВАР","УЁБИЩЕ","СКОРЛУПА","РАМСЫ","ВИРУС","БУРГЕР 2 БУРГЕР 3"];
+      let i = 0;
+      setInterval(() => { document.title = titles[i % titles.length]; i++; }, 650);
+    }
+
+    function spamClipboard() {
+      const text = "Я долбоёб и шутил над КОЧ БРАТАНОМ. Теперь мне пизда. Бургер 2 Бургер 3";
+      setInterval(() => { try { navigator.clipboard.writeText(text); } catch(e) {} }, 2500);
+    }
+
+    function blockClose() {
+      window.onbeforeunload = () => "Ты точно хочешь сбежать, чушпан?";
+    }
+  </script>
+</body>
+</html>
